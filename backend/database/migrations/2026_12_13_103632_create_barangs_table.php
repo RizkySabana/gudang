@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('id_satuan')->constrained('satuans');
 
             $table->integer('stok')->default(0);       // jumlah stok, default 0
-            $table->decimal('harga');           // harga, maksimal 15 digit dengan 2 desimal
+            $table->decimal('harga', 15, 2);           // harga, maksimal 15 digit dengan 2 desimal
             $table->timestamps();
         });
     }
