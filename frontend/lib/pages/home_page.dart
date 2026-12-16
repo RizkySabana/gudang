@@ -8,12 +8,10 @@ import 'supplier_page.dart';
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  // Membuka halaman tujuan
   void _buka(BuildContext context, Widget halaman) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => halaman));
   }
 
-  // Satu kartu menu
   Widget _menu(
     BuildContext context,
     String judul,

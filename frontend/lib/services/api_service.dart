@@ -17,7 +17,7 @@ class ApiService {
     'Content-Type': 'application/json',
   };
 
-  // ---------- Fungsi bantu umum ----------
+  //  Fungsi bantu umum 
 
   // Mengambil daftar data (GET)
   Future<List<dynamic>> _getList(String path) async {
@@ -58,7 +58,7 @@ class ApiService {
     _cekResponse(response);
   }
 
-  // Jika status bukan 2xx, lempar error dengan pesan dari Laravel
+  // Jika status bukan 2xx, muncul error dengan pesan dari Laravel
   void _cekResponse(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       String pesan = 'Terjadi kesalahan (${response.statusCode})';
@@ -70,7 +70,7 @@ class ApiService {
     }
   }
 
-  // ---------- Kategori ----------
+  // Kategori 
   Future<List<Kategori>> getKategoris() async {
     final list = await _getList('kategoris');
     return list.map((e) => Kategori.fromJson(e)).toList();
@@ -80,7 +80,7 @@ class ApiService {
   Future<void> ubahKategori(Kategori k) => _put('kategoris', k.id!, k.toJson());
   Future<void> hapusKategori(int id) => _delete('kategoris', id);
 
-  // ---------- Supplier ----------
+  //  Supplier 
   Future<List<Supplier>> getSuppliers() async {
     final list = await _getList('suppliers');
     return list.map((e) => Supplier.fromJson(e)).toList();
@@ -90,7 +90,7 @@ class ApiService {
   Future<void> ubahSupplier(Supplier s) => _put('suppliers', s.id!, s.toJson());
   Future<void> hapusSupplier(int id) => _delete('suppliers', id);
 
-  // ---------- Satuan ----------
+  //  Satuan 
   Future<List<Satuan>> getSatuans() async {
     final list = await _getList('satuans');
     return list.map((e) => Satuan.fromJson(e)).toList();
@@ -100,7 +100,7 @@ class ApiService {
   Future<void> ubahSatuan(Satuan s) => _put('satuans', s.id!, s.toJson());
   Future<void> hapusSatuan(int id) => _delete('satuans', id);
 
-  // ---------- Barang ----------
+  //  Barang 
   Future<List<Barang>> getBarangs() async {
     final list = await _getList('barangs');
     return list.map((e) => Barang.fromJson(e)).toList();
