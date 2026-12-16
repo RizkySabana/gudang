@@ -31,7 +31,7 @@ class BarangController extends Controller
 
         $barang = Barang::create($data);
 
-        return response()->json($barang->load(['kategori', 'supplier', 'satuan']), 201);
+        return response()->json($barang, 201);
     }
 
     // READ: ambil satu barang
@@ -68,7 +68,7 @@ class BarangController extends Controller
 
         $barang->update($data);
 
-        return response()->json($barang->load(['kategori', 'supplier', 'satuan']));
+        return response()->json($barang);
     }
 
     // DELETE: hapus barang
