@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/supplier_bloc.dart';
 import '../models/supplier.dart';
+import '../app/utils/widget/crud_page_layout.dart';
+import '../app/utils/widget/table_gudang.dart';
 
 class SupplierPage extends StatelessWidget {
   const SupplierPage({super.key});
@@ -110,73 +112,67 @@ class SupplierPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Supplier')),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _formDialog(context),
-        child: const Icon(Icons.add),
-      ),
-      body: BlocConsumer<SupplierBloc, SupplierState>(
-        listener: (context, state) {
-          if (state is SupplierLoaded && state.pesan != null) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.pesan!)));
-          }
-        },
-        builder: (context, state) {
-          if (state is SupplierLoading || state is SupplierInitial) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    return BlocConsumer<SupplierBloc, SupplierState>(
+      listener: (context, state) {
+        if (state is SupplierLoaded && state.pesan != null) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.pesan!)));
+        }
+      },
+      builder: (context, state) {
+        return CrudPageLayout(
+          judul: 'Supplier',
+          deskripsi: 'Kelola data supplier barang.',
+          onTambah: () => _formDialog(context),
+          child: _isiTabel(context, state),
+        );
+      },
+    );
+  }
 
-          if (state is SupplierError) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(state.message, textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () =>
-                        context.read<SupplierBloc>().add(SupplierLoad()),
-                    child: const Text('Coba Lagi'),
-                  ),
-                ],
-              ),
-            );
-          }
+  Widget _isiTabel(BuildContext context, SupplierState state) {
+    if (state is SupplierLoading || state is SupplierInitial) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-          final data = (state as SupplierLoaded).data;
+    if (state is SupplierError) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(state.message, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => context.read<SupplierBloc>().add(SupplierLoad()),
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        ),
+      );
+    }
 
-          if (data.isEmpty) {
-            return const Center(child: Text('Belum ada data'));
-          }
+    final data = (state as SupplierLoaded).data;
 
-          return ListView.builder(
-            itemCount: data.length,
-            itemBuilder: (context, index) {
-              final supplier = data[index];
-              return ListTile(
-                title: Text(supplier.namaSupplier),
-                subtitle: Text('${supplier.alamat}\n${supplier.noTelepon}'),
-                isThreeLine: true,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit),
-                      onPressed: () => _formDialog(context, supplier: supplier),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete),
-                      onPressed: () => _hapus(context, supplier),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
+    if (data.isEmpty) {
+      return const Center(child: Text('Belum ada data supplier.'));
+    }
+
+    return TableGudang<Supplier>(
+      data: data,
+      columns: const [
+        DataColumn(label: Text('No.')),
+        DataColumn(label: Text('Nama Supplier')),
+        DataColumn(label: Text('Alamat')),
+        DataColumn(label: Text('No. Telepon')),
+      ],
+      buildCells: (supplier) => [
+        DataCell(Text('${data.indexOf(supplier) + 1}')),
+        DataCell(Text(supplier.namaSupplier)),
+        DataCell(Text(supplier.alamat)),
+        DataCell(Text(supplier.noTelepon)),
+      ],
+      onEdit: (supplier) => _formDialog(context, supplier: supplier),
+      onDelete: (supplier) => _hapus(context, supplier),
     );
   }
 }

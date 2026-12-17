@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../app/utils/widget/crud_page_layout.dart';
+import '../app/utils/widget/table_gudang.dart';
+
 import '../bloc/barang_bloc.dart';
 import '../models/barang.dart';
 import '../models/kategori.dart';
@@ -226,78 +229,75 @@ class BarangPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Barang')),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _formDialog(context),
-        child: const Icon(Icons.add),
-      ),
-      body: BlocConsumer<BarangBloc, BarangState>(
-        listener: (context, state) {
-          if (state is BarangLoaded && state.pesan != null) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.pesan!)));
-          }
-        },
-        builder: (context, state) {
-          if (state is BarangLoading || state is BarangInitial) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    return BlocConsumer<BarangBloc, BarangState>(
+      listener: (context, state) {
+        if (state is BarangLoaded && state.pesan != null) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.pesan!)));
+        }
+      },
+      builder: (context, state) {
+        return CrudPageLayout(
+          judul: 'Barang',
+          deskripsi: 'Kelola data barang yang tersedia di gudang.',
+          onTambah: () => _formDialog(context),
+          child: _isiTabel(context, state),
+        );
+      },
+    );
+  }
 
-          if (state is BarangError) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(state.message, textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () =>
-                        context.read<BarangBloc>().add(BarangLoad()),
-                    child: const Text('Coba Lagi'),
-                  ),
-                ],
-              ),
-            );
-          }
+  Widget _isiTabel(BuildContext context, BarangState state) {
+    if (state is BarangLoading || state is BarangInitial) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-          final data = (state as BarangLoaded).data;
+    if (state is BarangError) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(state.message, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => context.read<BarangBloc>().add(BarangLoad()),
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        ),
+      );
+    }
 
-          if (data.isEmpty) {
-            return const Center(child: Text('Belum ada data'));
-          }
+    final data = (state as BarangLoaded).data;
 
-          return ListView.builder(
-            itemCount: data.length,
-            itemBuilder: (context, index) {
-              final barang = data[index];
-              return ListTile(
-                title: Text('${barang.kodeBarang} - ${barang.namaBarang}'),
-                subtitle: Text(
-                  'Kategori: ${barang.kategori?.namaKategori ?? '-'}\n'
-                  'Supplier: ${barang.supplier?.namaSupplier ?? '-'}\n'
-                  'Stok: ${barang.stok} ${barang.satuan?.namaSatuan ?? ''}'
-                  '  |  Harga: Rp ${barang.harga}',
-                ),
-                isThreeLine: true,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit),
-                      onPressed: () => _formDialog(context, barang: barang),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete),
-                      onPressed: () => _hapus(context, barang),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
+    if (data.isEmpty) {
+      return const Center(child: Text('Belum ada data barang.'));
+    }
+
+    return TableGudang<Barang>(
+      data: data,
+      columns: const [
+        DataColumn(label: Text('No.')),
+        DataColumn(label: Text('Kode Barang')),
+        DataColumn(label: Text('Nama Barang')),
+        DataColumn(label: Text('Kategori')),
+        DataColumn(label: Text('Supplier')),
+        DataColumn(label: Text('Stok')),
+        DataColumn(label: Text('Satuan')),
+        DataColumn(label: Text('Harga')),
+      ],
+      buildCells: (barang) => [
+        DataCell(Text('${data.indexOf(barang) + 1}')),
+        DataCell(Text(barang.kodeBarang)),
+        DataCell(Text(barang.namaBarang)),
+        DataCell(Text(barang.kategori?.namaKategori ?? '-')),
+        DataCell(Text(barang.supplier?.namaSupplier ?? '-')),
+        DataCell(Text('${barang.stok}')),
+        DataCell(Text(barang.satuan?.namaSatuan ?? '-')),
+        DataCell(Text('Rp ${barang.harga}')),
+      ],
+      onEdit: (barang) => _formDialog(context, barang: barang),
+      onDelete: (barang) => _hapus(context, barang),
     );
   }
 }

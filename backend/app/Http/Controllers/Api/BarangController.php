@@ -11,7 +11,7 @@ class BarangController extends Controller
     // READ: ambil semua barang beserta kategori, supplier, dan satuannya
     public function index()
     {
-        $barangs = Barang::with(['kategori', 'supplier', 'satuan'])->get();
+        $barangs = Barang::with(['kategori', 'supplier', 'satuan', 'gudang'])->get();
 
         return response()->json($barangs);
     }
@@ -25,6 +25,7 @@ class BarangController extends Controller
             'id_kategori' => 'required|exists:kategoris,id',
             'id_supplier' => 'required|exists:suppliers,id',
             'id_satuan'   => 'required|exists:satuans,id',
+            'id_gudang'   => 'required|exists:gudangs,id',
             'stok'        => 'required|integer|min:0',
             'harga'       => 'required|numeric|min:0',
         ]);
@@ -37,7 +38,7 @@ class BarangController extends Controller
     // READ: ambil satu barang
     public function show($id)
     {
-        $barang = Barang::with(['kategori', 'supplier', 'satuan'])->find($id);
+        $barang = Barang::with(['kategori', 'supplier', 'satuan', 'gudang'])->find($id);
 
         if (!$barang) {
             return response()->json(['message' => 'Barang tidak ditemukan'], 404);
@@ -62,6 +63,7 @@ class BarangController extends Controller
             'id_kategori' => 'required|exists:kategoris,id',
             'id_supplier' => 'required|exists:suppliers,id',
             'id_satuan'   => 'required|exists:satuans,id',
+            'id_gudang'   => 'required|exists:gudangs,id',
             'stok'        => 'required|integer|min:0',
             'harga'       => 'required|numeric|min:0',
         ]);

@@ -12,6 +12,7 @@ class Barang extends Model
         'id_kategori',
         'id_supplier',
         'id_satuan',
+        'id_gudang',
         'stok',
         'harga',
     ];
@@ -32,5 +33,10 @@ class Barang extends Model
     public function satuan()
     {
         return $this->belongsTo(Satuan::class, 'id_satuan');
+    }
+
+    public function gudang()
+    {
+        return $this->belongsTo(Gudang::class, 'id_gudang');
     }
 }

@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/satuan_bloc.dart';
 import '../models/satuan.dart';
+import '../app/utils/widget/crud_page_layout.dart';
+import '../app/utils/widget/table_gudang.dart';
 
 class SatuanPage extends StatelessWidget {
   const SatuanPage({super.key});
@@ -79,71 +81,63 @@ class SatuanPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Satuan')),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _formDialog(context),
-        child: const Icon(Icons.add),
-      ),
-      body: BlocConsumer<SatuanBloc, SatuanState>(
-        listener: (context, state) {
-          if (state is SatuanLoaded && state.pesan != null) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.pesan!)));
-          }
-        },
-        builder: (context, state) {
-          if (state is SatuanLoading || state is SatuanInitial) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    return BlocConsumer<SatuanBloc, SatuanState>(
+      listener: (context, state) {
+        if (state is SatuanLoaded && state.pesan != null) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.pesan!)));
+        }
+      },
+      builder: (context, state) {
+        return CrudPageLayout(
+          judul: 'Satuan',
+          deskripsi: 'Kelola data satuan barang.',
+          onTambah: () => _formDialog(context),
+          child: _isiTabel(context, state),
+        );
+      },
+    );
+  }
 
-          if (state is SatuanError) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(state.message, textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () =>
-                        context.read<SatuanBloc>().add(SatuanLoad()),
-                    child: const Text('Coba Lagi'),
-                  ),
-                ],
-              ),
-            );
-          }
+  Widget _isiTabel(BuildContext context, SatuanState state) {
+    if (state is SatuanLoading || state is SatuanInitial) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-          final data = (state as SatuanLoaded).data;
+    if (state is SatuanError) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(state.message, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => context.read<SatuanBloc>().add(SatuanLoad()),
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        ),
+      );
+    }
 
-          if (data.isEmpty) {
-            return const Center(child: Text('Belum ada data'));
-          }
+    final data = (state as SatuanLoaded).data;
 
-          return ListView.builder(
-            itemCount: data.length,
-            itemBuilder: (context, index) {
-              final satuan = data[index];
-              return ListTile(
-                title: Text(satuan.namaSatuan),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit),
-                      onPressed: () => _formDialog(context, satuan: satuan),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete),
-                      onPressed: () => _hapus(context, satuan),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
+    if (data.isEmpty) {
+      return const Center(child: Text('Belum ada data satuan.'));
+    }
+
+    return TableGudang<Satuan>(
+      data: data,
+      columns: const [
+        DataColumn(label: Text('No.')),
+        DataColumn(label: Text('Nama Satuan')),
+      ],
+      buildCells: (satuan) => [
+        DataCell(Text('${data.indexOf(satuan) + 1}')),
+        DataCell(Text(satuan.namaSatuan)),
+      ],
+      onEdit: (satuan) => _formDialog(context, satuan: satuan),
+      onDelete: (satuan) => _hapus(context, satuan),
     );
   }
 }

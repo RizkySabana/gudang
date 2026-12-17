@@ -3,11 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/kategori_bloc.dart';
 import '../models/kategori.dart';
+import '../app/utils/widget/crud_page_layout.dart';
+import '../app/utils/widget/table_gudang.dart';
 
 class KategoriPage extends StatelessWidget {
   const KategoriPage({super.key});
 
-  // Dialog form untuk tambah (kategori == null) atau ubah
   Future<void> _formDialog(BuildContext context, {Kategori? kategori}) async {
     final bloc = context.read<KategoriBloc>();
     final controller = TextEditingController(
@@ -49,7 +50,6 @@ class KategoriPage extends StatelessWidget {
 
     if (nama == null) return;
 
-    // Kirim event ke Bloc
     if (kategori == null) {
       bloc.add(KategoriTambah(Kategori(namaKategori: nama)));
     } else {
@@ -57,7 +57,6 @@ class KategoriPage extends StatelessWidget {
     }
   }
 
-  // Konfirmasi sebelum menghapus
   Future<void> _hapus(BuildContext context, Kategori kategori) async {
     final bloc = context.read<KategoriBloc>();
 
@@ -84,72 +83,63 @@ class KategoriPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Kategori')),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _formDialog(context),
-        child: const Icon(Icons.add),
-      ),
-      // BlocConsumer = BlocListener (SnackBar) + BlocBuilder (tampilan)
-      body: BlocConsumer<KategoriBloc, KategoriState>(
-        listener: (context, state) {
-          if (state is KategoriLoaded && state.pesan != null) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.pesan!)));
-          }
-        },
-        builder: (context, state) {
-          if (state is KategoriLoading || state is KategoriInitial) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    return BlocConsumer<KategoriBloc, KategoriState>(
+      listener: (context, state) {
+        if (state is KategoriLoaded && state.pesan != null) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.pesan!)));
+        }
+      },
+      builder: (context, state) {
+        return CrudPageLayout(
+          judul: 'Kategori',
+          deskripsi: 'Kelola data kategori barang.',
+          onTambah: () => _formDialog(context),
+          child: _isiTabel(context, state),
+        );
+      },
+    );
+  }
 
-          if (state is KategoriError) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(state.message, textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () =>
-                        context.read<KategoriBloc>().add(KategoriLoad()),
-                    child: const Text('Coba Lagi'),
-                  ),
-                ],
-              ),
-            );
-          }
+  Widget _isiTabel(BuildContext context, KategoriState state) {
+    if (state is KategoriLoading || state is KategoriInitial) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-          final data = (state as KategoriLoaded).data;
+    if (state is KategoriError) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(state.message, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => context.read<KategoriBloc>().add(KategoriLoad()),
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        ),
+      );
+    }
 
-          if (data.isEmpty) {
-            return const Center(child: Text('Belum ada data'));
-          }
+    final data = (state as KategoriLoaded).data;
 
-          return ListView.builder(
-            itemCount: data.length,
-            itemBuilder: (context, index) {
-              final kategori = data[index];
-              return ListTile(
-                title: Text(kategori.namaKategori),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit),
-                      onPressed: () => _formDialog(context, kategori: kategori),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete),
-                      onPressed: () => _hapus(context, kategori),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
+    if (data.isEmpty) {
+      return const Center(child: Text('Belum ada data kategori.'));
+    }
+
+    return TableGudang<Kategori>(
+      data: data,
+      columns: const [
+        DataColumn(label: Text('No.')),
+        DataColumn(label: Text('Nama Kategori')),
+      ],
+      buildCells: (kategori) => [
+        DataCell(Text('${data.indexOf(kategori) + 1}')),
+        DataCell(Text(kategori.namaKategori)),
+      ],
+      onEdit: (kategori) => _formDialog(context, kategori: kategori),
+      onDelete: (kategori) => _hapus(context, kategori),
     );
   }
 }
