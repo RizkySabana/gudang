@@ -5,6 +5,7 @@ import 'bloc/barang_bloc.dart';
 import 'bloc/kategori_bloc.dart';
 import 'bloc/satuan_bloc.dart';
 import 'bloc/supplier_bloc.dart';
+import 'bloc/gudang_bloc.dart';
 import 'pages/home_page.dart';
 import 'services/api_service.dart';
 
@@ -25,6 +26,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (_) => SupplierBloc(api)..add(SupplierLoad())),
         BlocProvider(create: (_) => SatuanBloc(api)..add(SatuanLoad())),
         BlocProvider(create: (_) => BarangBloc(api)..add(BarangLoad())),
+        BlocProvider(create: (_) => GudangBloc(api)..add(GudangLoad())),
       ],
       child: MaterialApp(
         title: 'Aplikasi Gudang',

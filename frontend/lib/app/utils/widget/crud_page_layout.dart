@@ -9,6 +9,7 @@ import '../../../pages/barang_page.dart';
 import '../../../pages/kategori_page.dart';
 import '../../../pages/supplier_page.dart';
 import '../../../pages/satuan_page.dart';
+import '../../../pages/gudang_page.dart';
 
 class CrudPageLayout extends StatelessWidget {
   final String judul;
@@ -42,6 +43,9 @@ class CrudPageLayout extends StatelessWidget {
         break;
       case 'Satuan':
         tujuan = const SatuanPage();
+        break;
+      case 'Gudang':
+        tujuan = const GudangPage();
         break;
     }
 

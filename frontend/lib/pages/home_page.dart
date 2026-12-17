@@ -8,6 +8,7 @@ import 'barang_page.dart';
 import 'kategori_page.dart';
 import 'supplier_page.dart';
 import 'satuan_page.dart';
+import 'gudang_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -27,6 +28,9 @@ class HomePage extends StatelessWidget {
         break;
       case 'Satuan':
         tujuan = const SatuanPage();
+        break;
+      case 'Gudang':
+        tujuan = const GudangPage();
         break;
     }
 
@@ -222,6 +226,12 @@ class HomePage extends StatelessWidget {
                                 'Satuan',
                                 'Kelola satuan barang',
                                 Icons.straighten,
+                              ),
+                              _menu(
+                                context,
+                                'Gudang',
+                                'Kelola data gudang',
+                                Icons.warehouse,
                               ),
                             ],
                           ),

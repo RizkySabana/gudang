@@ -6,6 +6,7 @@ import '../models/barang.dart';
 import '../models/kategori.dart';
 import '../models/satuan.dart';
 import '../models/supplier.dart';
+import '../models/gudang.dart';
 
 class ApiService {
   // Alamat API Laravel (untuk Chrome). Ganti di sini jika pindah ke emulator/HP.
@@ -17,7 +18,7 @@ class ApiService {
     'Content-Type': 'application/json',
   };
 
-  //  Fungsi bantu umum 
+  //  Fungsi bantu umum
 
   // Mengambil daftar data (GET)
   Future<List<dynamic>> _getList(String path) async {
@@ -70,7 +71,7 @@ class ApiService {
     }
   }
 
-  // Kategori 
+  // Kategori
   Future<List<Kategori>> getKategoris() async {
     final list = await _getList('kategoris');
     return list.map((e) => Kategori.fromJson(e)).toList();
@@ -80,7 +81,7 @@ class ApiService {
   Future<void> ubahKategori(Kategori k) => _put('kategoris', k.id!, k.toJson());
   Future<void> hapusKategori(int id) => _delete('kategoris', id);
 
-  //  Supplier 
+  //  Supplier
   Future<List<Supplier>> getSuppliers() async {
     final list = await _getList('suppliers');
     return list.map((e) => Supplier.fromJson(e)).toList();
@@ -90,7 +91,7 @@ class ApiService {
   Future<void> ubahSupplier(Supplier s) => _put('suppliers', s.id!, s.toJson());
   Future<void> hapusSupplier(int id) => _delete('suppliers', id);
 
-  //  Satuan 
+  //  Satuan
   Future<List<Satuan>> getSatuans() async {
     final list = await _getList('satuans');
     return list.map((e) => Satuan.fromJson(e)).toList();
@@ -100,7 +101,17 @@ class ApiService {
   Future<void> ubahSatuan(Satuan s) => _put('satuans', s.id!, s.toJson());
   Future<void> hapusSatuan(int id) => _delete('satuans', id);
 
-  //  Barang 
+  //  Gudang
+  Future<List<Gudang>> getGudangs() async {
+    final list = await _getList('gudangs');
+    return list.map((e) => Gudang.fromJson(e)).toList();
+  }
+
+  Future<void> tambahGudang(Gudang g) => _post('gudangs', g.toJson());
+  Future<void> ubahGudang(Gudang g) => _put('gudangs', g.id!, g.toJson());
+  Future<void> hapusGudang(int id) => _delete('gudangs', id);
+
+  //  Barang
   Future<List<Barang>> getBarangs() async {
     final list = await _getList('barangs');
     return list.map((e) => Barang.fromJson(e)).toList();

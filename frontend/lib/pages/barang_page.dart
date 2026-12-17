@@ -9,6 +9,7 @@ import '../models/barang.dart';
 import '../models/kategori.dart';
 import '../models/satuan.dart';
 import '../models/supplier.dart';
+import '../models/gudang.dart';
 import '../services/api_service.dart';
 
 class BarangPage extends StatelessWidget {
@@ -23,21 +24,24 @@ class BarangPage extends StatelessWidget {
     List<Kategori> kategoris;
     List<Supplier> suppliers;
     List<Satuan> satuans;
+    List<Gudang> gudangs;
     try {
       // Tiga request dijalankan bersamaan, bukan satu per satu
       final hasil = await Future.wait([
         api.getKategoris(),
         api.getSuppliers(),
         api.getSatuans(),
+        api.getGudangs(),
       ]);
       kategoris = hasil[0] as List<Kategori>;
       suppliers = hasil[1] as List<Supplier>;
       satuans = hasil[2] as List<Satuan>;
+      gudangs = hasil[3] as List<Gudang>;
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Gagal memuat data kategori/supplier/satuan'),
+          content: Text('Gagal memuat data kategori/supplier/satuan/gudang'),
         ),
       );
       return;
@@ -45,10 +49,13 @@ class BarangPage extends StatelessWidget {
 
     if (!context.mounted) return;
 
-    if (kategoris.isEmpty || suppliers.isEmpty || satuans.isEmpty) {
+    if (kategoris.isEmpty ||
+        suppliers.isEmpty ||
+        satuans.isEmpty ||
+        gudangs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Isi dulu data Kategori, Supplier, dan Satuan'),
+          content: Text('Isi dulu data Kategori, Supplier, Satuan dan Gudang'),
         ),
       );
       return;
@@ -63,6 +70,7 @@ class BarangPage extends StatelessWidget {
     int? idKategori = barang?.idKategori;
     int? idSupplier = barang?.idSupplier;
     int? idSatuan = barang?.idSatuan;
+    int? idGudang = barang?.idGudang;
 
     String? wajib(String? v) =>
         (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null;
@@ -147,6 +155,20 @@ class BarangPage extends StatelessWidget {
                         onChanged: (v) => setState(() => idSatuan = v),
                         validator: (v) => v == null ? 'Pilih satuan' : null,
                       ),
+                      DropdownButtonFormField<int>(
+                        initialValue: idGudang,
+                        decoration: const InputDecoration(labelText: 'Gudang'),
+                        items: gudangs
+                            .map(
+                              (g) => DropdownMenuItem(
+                                value: g.id,
+                                child: Text(g.namaGudang),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (v) => setState(() => idGudang = v),
+                        validator: (v) => v == null ? 'Pilih gudang' : null,
+                      ),
                       TextFormField(
                         controller: stokC,
                         decoration: const InputDecoration(labelText: 'Stok'),
@@ -192,6 +214,7 @@ class BarangPage extends StatelessWidget {
       idKategori: idKategori!,
       idSupplier: idSupplier!,
       idSatuan: idSatuan!,
+      idGudang: idGudang!,
       stok: int.parse(stokC.text.trim()),
       harga: int.parse(hargaC.text.trim()),
     );
@@ -282,6 +305,7 @@ class BarangPage extends StatelessWidget {
         DataColumn(label: Text('Nama Barang')),
         DataColumn(label: Text('Kategori')),
         DataColumn(label: Text('Supplier')),
+        DataColumn(label: Text('Gudang')),
         DataColumn(label: Text('Stok')),
         DataColumn(label: Text('Satuan')),
         DataColumn(label: Text('Harga')),
@@ -292,6 +316,7 @@ class BarangPage extends StatelessWidget {
         DataCell(Text(barang.namaBarang)),
         DataCell(Text(barang.kategori?.namaKategori ?? '-')),
         DataCell(Text(barang.supplier?.namaSupplier ?? '-')),
+        DataCell(Text(barang.gudang?.namaGudang ?? '-')),
         DataCell(Text('${barang.stok}')),
         DataCell(Text(barang.satuan?.namaSatuan ?? '-')),
         DataCell(Text('Rp ${barang.harga}')),

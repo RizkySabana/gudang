@@ -45,6 +45,7 @@ class SideBar extends StatelessWidget {
                 Icons.local_shipping_outlined,
               ),
               _menu('Satuan', Icons.straighten, Icons.straighten),
+              _menu('Gudang', Icons.warehouse, Icons.warehouse_outlined),
             ],
           ),
         ),

@@ -1,6 +1,7 @@
 import 'kategori.dart';
 import 'satuan.dart';
 import 'supplier.dart';
+import 'gudang.dart';
 
 class Barang {
   final int? id;
@@ -9,6 +10,7 @@ class Barang {
   final int idKategori;
   final int idSupplier;
   final int idSatuan;
+  final int idGudang;
   final int stok;
   final int harga;
 
@@ -16,6 +18,7 @@ class Barang {
   final Kategori? kategori;
   final Supplier? supplier;
   final Satuan? satuan;
+  final Gudang? gudang;
 
   Barang({
     this.id,
@@ -24,11 +27,13 @@ class Barang {
     required this.idKategori,
     required this.idSupplier,
     required this.idSatuan,
+    required this.idGudang,
     required this.stok,
     required this.harga,
     this.kategori,
     this.supplier,
     this.satuan,
+    this.gudang,
   });
 
   factory Barang.fromJson(Map<String, dynamic> json) {
@@ -39,6 +44,7 @@ class Barang {
       idKategori: json['id_kategori'],
       idSupplier: json['id_supplier'],
       idSatuan: json['id_satuan'],
+      idGudang: json['id_gudang'],
       stok: json['stok'],
       // Laravel mengirim decimal sebagai teks ("65000.00"), jadi diubah dulu
       harga: double.parse(json['harga'].toString()).toInt(),
@@ -49,6 +55,7 @@ class Barang {
           ? Supplier.fromJson(json['supplier'])
           : null,
       satuan: json['satuan'] != null ? Satuan.fromJson(json['satuan']) : null,
+      gudang: json['gudang'] != null ? Gudang.fromJson(json['gudang']) : null,
     );
   }
 
@@ -59,6 +66,7 @@ class Barang {
       'id_kategori': idKategori,
       'id_supplier': idSupplier,
       'id_satuan': idSatuan,
+      'id_gudang': idGudang,
       'stok': stok,
       'harga': harga,
     };
